@@ -21,13 +21,13 @@ nav{display:flex;gap:8px;align-items:center}
 nav [role=tab]{border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 9px}
 nav [aria-selected=true]{border-color:var(--buoy)}
 #durum{margin-left:auto;font-size:14px;text-align:right}
-#tam,#film{padding:8px 12px;font-size:14px}#film[aria-pressed=true]{border-color:var(--turuncu);color:#ff9a5c}
+#tam,#film,#ayarD{padding:8px 12px;font-size:14px}#ayarD{flex:none;display:grid;place-items:center}#film[aria-pressed=true]{border-color:var(--turuncu);color:#ff9a5c}
 .kos [role=tab]{display:none}.kos #durum{margin:0 auto 0 0;font-size:16px}
 @media(max-width:480px){header{padding-inline:8px}nav{gap:4px}nav [role=tab]{padding:6px 5px;font-size:15px}#tam{display:none}}
 </style>
 <header><nav>
 <button id="t1" role="tab" aria-selected="true">Antrenman</button><button id="t3" role="tab" aria-selected="false">Yolculuk</button><button id="t2" role="tab" aria-selected="false">Geçmiş</button>
-<span id="durum" role="status">Bağlı değil</span><button id="film" aria-pressed="false">Film</button><button id="tam">Tam ekran</button><button id="bitir" class="main" hidden>Bitir</button></nav></header>
+<span id="durum" role="status">Bağlı değil</span><button id="ayarD" aria-label="Ayarlar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7H13M19 7H20M4 17H5M11 17H20"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button><button id="film" aria-pressed="false">Film</button><button id="tam">Tam ekran</button><button id="bitir" class="main" hidden>Bitir</button></nav></header>
 <style>
 #ekran{display:flex;flex-direction:column;min-height:calc(100vh - 64px);min-height:calc(100dvh - 64px)}
 #su{background:var(--water);color:#fff;flex:1;display:flex;flex-direction:column;padding:8px 20px 0}
@@ -95,6 +95,24 @@ body:not(.kos) #kulvar{display:none}
 #kose::after{content:"";position:absolute;inset:14px;border-radius:50%;background:var(--buoy);border:2px solid #fff}
 </style>
 <div id="serit"><div id="kutu"><p>Film penceresini buraya sürükleyin.<br>Boyutu turuncu noktayla ayarlayın.</p></div><div id="kose" role="slider" tabindex="0" aria-label="Film alanı boyutu" aria-valuemin="20" aria-valuemax="100"></div></div>
+<style>
+#ayarP{position:fixed;inset:0;z-index:10;background:#000a;display:grid;place-items:center;padding:12px}
+#ayarK{background:var(--bg);border:1px solid var(--line);border-radius:14px;width:min(720px,100%);max-height:100%;overflow:auto;padding:16px 20px 20px}
+#ayarK h2{margin:0;font-size:22px}#ayarK h3{margin:22px 0 4px;font-size:18px}#ayarK p{margin:4px 0;color:var(--soft);font-size:15px}
+.bas{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.adim{display:flex;align-items:center;gap:10px;margin:8px 0}.adim button{min-width:56px;font-size:22px;padding:4px 10px}.adim b{font-size:34px;min-width:3.4em;text-align:center;color:var(--turuncu)}
+#kiyas{width:100%;border-collapse:collapse;margin-top:6px}#kiyas td,#kiyas th{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:600}#kiyas td:first-child,#kiyas th:first-child{text-align:left;font-weight:400;color:var(--soft)}
+#esit{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}@media(max-width:520px){#esit{grid-template-columns:1fr}}
+</style>
+<div id="ayarP" hidden><div id="ayarK" role="dialog" aria-modal="true" aria-labelledby="ayarB">
+<div class="bas"><h2 id="ayarB">Ayarlar</h2><button id="ayarX">Kapat</button></div>
+<h3>PM5'e eşitle</h3><p>İki alette aynı süre, aynı çekiş ve aynı eforla ölçtüğünüz mesafeleri yazın.</p>
+<div id="esit"><label>İlk değer nereden<select id="eK"><option value="app">Bu uygulamanın ekranı</option><option value="dom">Domyos konsolu</option></select></label><label id="eAl">Okuduğum mesafe, m<input id="eA" type="number" inputmode="numeric" min="1"></label><label>PM5 mesafesi, m<input id="eP" type="number" inputmode="numeric" min="1"></label></div>
+<div class="sat"><button id="eU" class="main">Hesapla ve uygula</button></div><p id="aY" role="status"></p>
+<h3>Mesafe katsayısı</h3><div class="adim"><button id="kE" aria-label="Azalt">−</button><b id="kD"></b><button id="kA" aria-label="Artır">+</button></div><p>Mesafe ve tempoyu birlikte değiştirir. Watt ile kalori düzeltilmiş tempodan hesaplanır.</p>
+<h3>Çekiş katsayısı</h3><div class="adim"><button id="sE" aria-label="Azalt">−</button><b id="sD"></b><button id="sA" aria-label="Artır">+</button></div><p>Çekiş/dk zaten doğruysa 1,00 bırakın.</p>
+<h3>Şu anki değerler</h3><table id="kiyas"></table>
+<div class="sat"><button id="aV">Varsayılana dön</button><button id="aG">Kayıtlı antrenmanlara uygula</button></div><p id="aGy" role="status"></p></div></div>
 <main id="p1"><div id="ekran">
 <section id="su"><div id="ana">
 <div id="buyuk"><b id="mes">0</b><p id="mesY">metre</p><p id="hedefYazi" role="status"></p></div>
@@ -112,12 +130,8 @@ body:not(.kos) #kulvar{display:none}
 <div id="yok" class="uyari" style="margin-inline:0" hidden><b>Bu tarayıcı Bluetooth'a izin vermiyor.</b><br>Android veya bilgisayarda Chrome ya da Edge, iPhone'da Bluefy kullanın. Sayfa https adresinden açılmış olmalı. Demo her yerde çalışır.</div>
 <p style="color:var(--soft);font-size:14px">Süre ilk çekişle başlar, siz durunca kendiliğinden bekler. Mesafe, tempo, watt ve kalori PM5 karşılığı olarak tahmin edilir.</p>
 <button id="kur" hidden style="margin-bottom:12px">Ana ekrana kur</button>
-<details><summary>PM5 ayarı</summary>
-<p>Aynı süre ve eforda iki alette ölçtüğünüz mesafeyi yazın. Mesafe, tempo, watt ve kalori buna göre hesaplanır. Düzeltmeyi kapatmak için iki alana aynı sayıyı yazın.</p>
-<div class="olc" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label>Domyos, m<input id="aD" type="number" inputmode="numeric" min="1"></label><label>PM5, m<input id="aP" type="number" inputmode="numeric" min="1"></label><label>Çekiş katsayısı<input id="aS" type="number" inputmode="decimal" step="0.01" min="0.5" max="2"></label></div>
-<p id="aY" role="status"></p><p id="ham" style="font-size:14px;color:var(--soft)"></p></details>
 <details><summary>Bağlanma adımları</summary><ol><li>Kolu çekip konsolu uyandırın, Bluetooth simgesi görünsün.</li><li>Kinomap gibi başka bir uygulama makineye bağlıysa kapatın.</li><li>"Makineye bağlan"a basıp listeden Domyos cihazını seçin.</li></ol><button id="tum">Listede yoksa tüm cihazları göster</button></details>
-<details><summary>Teknik kayıt</summary><p>Sürüm 13. Değerler yanlış görünürse bu kaydı kopyalayıp gönderin.</p><button id="kopya">Kaydı kopyala</button><pre id="log">Henüz veri yok.</pre></details>
+<details><summary>Teknik kayıt</summary><p>Sürüm 14. Değerler yanlış görünürse bu kaydı kopyalayıp gönderin.</p><button id="kopya">Kaydı kopyala</button><pre id="log">Henüz veri yok.</pre></details>
 </div></main>
 
 <style>
@@ -158,7 +172,7 @@ body:not(.kos) #kulvar{display:none}
 <h2>Mesafe, km</h2><div class="secim" id="donem"><button data-d="h">Hafta</button><button data-d="a">Ay</button><button data-d="y">Yıl</button></div><div id="hafta"></div>
 <div class="iki"><div><h2>Mesafe rekorları</h2><div id="rekM"></div></div><div><h2>En iyi dereceler</h2><div id="rekD"></div></div></div>
 <h2>Antrenmanlar</h2><div id="liste"></div>
-<div class="sat"><button id="cevir" class="main" hidden>Eski kayıtları PM5 karşılığına çevir</button></div><div class="sat"><button id="yedek">Yedek indir</button><button id="csv">CSV indir</button><button id="geri">Yedekten yükle</button></div><p id="mesaj" role="status"></p>
+<div class="sat"><button id="cevir" class="main" hidden>Eski kayıtları güncel PM5 katsayısına çevir</button></div><div class="sat"><button id="yedek">Yedek indir</button><button id="csv">CSV indir</button><button id="geri">Yedekten yükle</button></div><p id="mesaj" role="status"></p>
 <input id="dosya" type="file" accept=".json,application/json" hidden></main>
 <script>
 {
@@ -217,7 +231,7 @@ function veri(o){
   Object.assign(m,o);
   const d={};for(const k of['cekis','mesafe'])if(o[k]!=null)d[k]=fark(k,o[k]);
   if(d.cekis>0){sonCekis=performance.now();cekisHizi(d.cekis,sonCekis);
-    if(!S){S={bas:Date.now(),sure:0,mesafe:0,cekis:0,kcal:0,nT:0,nabizMax:0,ornek:[],tur:[],pm5:1,demo:!!demo,hedef:$('hedef').value,dT:0,sefer:demo?0:J.aktif};uyanik()}}
+    if(!S){S={bas:Date.now(),sure:0,mesafe:0,cekis:0,kcal:0,nT:0,nabizMax:0,ornek:[],tur:[],pm5:1,k:kat(),demo:!!demo,hedef:$('hedef').value,dT:0,sefer:demo?0:J.aktif};uyanik()}}
   m.spm=(spmSayac()||ham.spm||0)*A.s;
   if(S){S.cekis+=d.cekis||0;if(o.mesafe!=null){S.mesafe+=d.mesafe*kat();S.kesin=true}
     if(m.nabiz>S.nabizMax)S.nabizMax=m.nabiz}
@@ -384,8 +398,18 @@ function yolculuk(){
 }
 $('eskiSay').onclick=()=>{for(const x of G)if(!x.sefer)x.sefer=J.aktif;yaz('kurek.gecmis',G);yolculuk()};
 /* ---- PM5 ayarı ---- */
-let A={d:10000,p:13000,s:1,...oku('kurek.pm5',{})},ham={},cz=[];
-const kat=()=>A.p/A.d;
+const VARS={k:1.333,s:1}; // 7 dk, 18 çekiş/dk: Domyos 1260 m, PM5 1680 m
+let A={...VARS,...oku('kurek.ayar14',{s:+oku('kurek.pm5',{}).s||1})},ham={},cz=[];
+const kat=()=>A.k;
+/* bir kaydı verilen katsayıya çevirir; x.k kaydın yapıldığı katsayıdır (eski düzeltilmiş kayıtlarda 1,3) */
+const kKayit=x=>x.k||(x.pm5?1.3:1);
+function olcekle(x,k){
+  const o=k/kKayit(x);x.k=k;x.pm5=1;if(Math.abs(o-1)<1e-6)return;
+  x.mesafe*=o;for(const r of x.ornek)r[1]=Math.round(r[1]/o*10)/10;
+  x.kcal=x.mesafe?x.sure*kcalSn(x.sure*500/x.mesafe):0;
+  if(x.tur.length&&!x.ornek.length){x.tur=[];return}
+  x.tur=[];let t0=0,y=0;for(const r of [...x.ornek,[x.sure,x.ornek.at(-1)?.[1]||0]]){const v=r[1]?500/r[1]:0,e=y+(r[0]-t0)*v;while(v&&e>=500*(x.tur.length+1)&&500*(x.tur.length+1)<=x.mesafe)x.tur.push(Math.round((t0+(500*(x.tur.length+1)-y)/v)*10)/10);y=e;t0=r[0]}
+}
 function cekisHizi(n,t){ // makinenin hazır değeri yerine son çekişlerin gerçek aralığı
   if(cz.length&&t-cz.at(-1)[1]>6000)cz=[];
   cz.push([(cz.length?cz.at(-1)[0]:0)+n,t]);if(cz.length>6)cz.shift();
@@ -417,7 +441,7 @@ function ciz(){
   $('hedefYazi').textContent=(S&&!a?'Mola. ':'')+(!h?'':(o>=1?'Hedef tamamlandı. ':'')+(mes?'Çekilen '+sayi(Math.floor(v))+' m, hedef '+sayi(q)+' m':'Geçen '+sure(v)+', hedef '+sure(q)));
   durakCiz(h);
   if(S&&h&&o>=1&&S.kutla!==h){S.kutla=h;try{navigator.vibrate?.([200,100,200])}catch{}}
-  $('ham').textContent=ham.cekis==null?'':'Makineden gelen ham değerler: tempo '+tempoY(ham.tempo)+', çekiş/dk '+Math.round(ham.spm||0)+', çekiş '+ham.cekis+'. Sayaçtan hesaplanan çekiş/dk: '+Math.round(spmSayac());
+  if(!$('ayarP').hidden)kiyasCiz();
   $('bitir').hidden=!S;$('bagla').hidden=!!server||!!demo;$('demo').hidden=!!server||(!!S&&!demo);$('kontrol').hidden=!!S&&$('bagla').hidden&&$('demo').hidden;$('demo').textContent=demo?'Demoyu kapat':'Demo';
   if($('log').closest('details').open)$('log').textContent=kayit.slice(-60).join('\n')||'Henüz veri yok.';
 }
@@ -478,7 +502,7 @@ $('demo').onclick=()=>{
 
 /* ---- geçmiş ---- */
 let G=oku('kurek.gecmis',[]);if(!Array.isArray(G))G=[];
-const temiz=x=>{const n=k=>Math.max(0,Number(x[k])||0),dz=a=>Array.isArray(a)?a:[];return{bas:n('bas'),sure:n('sure'),mesafe:n('mesafe'),cekis:n('cekis'),kcal:Math.round(n('kcal')),nabizMax:n('nabizMax'),pm5:n('pm5'),sefer:n('sefer'),direnc:n('direnc')||(n('sure')&&n('dT')?Math.round(n('dT')/n('sure')*10)/10:0),hedef:/^[dt]\d+$/.test(x.hedef)?x.hedef:'',ornek:dz(x.ornek).map(r=>dz(r).slice(0,4).map(Number)),tur:dz(x.tur).map(Number)}};
+const temiz=x=>{const n=k=>Math.max(0,Number(x[k])||0),dz=a=>Array.isArray(a)?a:[];return{bas:n('bas'),sure:n('sure'),mesafe:n('mesafe'),cekis:n('cekis'),kcal:Math.round(n('kcal')),nabizMax:n('nabizMax'),pm5:n('pm5'),k:n('k'),sefer:n('sefer'),direnc:n('direnc')||(n('sure')&&n('dT')?Math.round(n('dT')/n('sure')*10)/10:0),hedef:/^[dt]\d+$/.test(x.hedef)?x.hedef:'',ornek:dz(x.ornek).map(r=>dz(r).slice(0,4).map(Number)),tur:dz(x.tur).map(Number)}};
 const seferOnar=()=>{for(const x of G)if(x.sefer&&!sefer(x.sefer))x.sefer=0};
 G=G.map(temiz);seferOnar();
 function ekle(x){G.push(temiz(x));G.sort((a,b)=>b.bas-a.bas);return yaz('kurek.gecmis',G)}
@@ -494,15 +518,11 @@ $('bitir').onclick=()=>{
 const taslak=oku('kurek.taslak',null);
 if(taslak){if(taslak.sure>=10)ekle(taslak);try{localStorage.removeItem('kurek.taslak')}catch{}}
 const pzt=d=>{d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
-function cevir(){ // düzeltmesiz eski kayıtları PM5 karşılığına getirir
-  const k=kat();
-  for(const x of G)if(!x.pm5){
-    x.mesafe*=k;for(const r of x.ornek)r[1]=Math.round(r[1]/k);
-    x.kcal=x.mesafe?Math.round(x.sure*kcalSn(x.sure*500/x.mesafe)):0;
-    x.tur=[];let t0=0,y=0;for(const r of x.ornek){const v=r[1]?500/r[1]:0,e=y+(r[0]-t0)*v;while(v&&e>=500*(x.tur.length+1))x.tur.push(Math.round((t0+(500*(x.tur.length+1)-y)/v)*10)/10);y=e;t0=r[0]}
-    x.pm5=1}
-  yaz('kurek.gecmis',G);gecmis();$('mesaj').textContent='Eski kayıtlar PM5 karşılığına çevrildi.';
+function cevir(){
+  const k=kat();for(const x of G){olcekle(x,k);x.kcal=Math.round(x.kcal)}
+  yaz('kurek.gecmis',G);gecmis();$('mesaj').textContent='Kayıtlar güncel PM5 katsayısına çevrildi.';
 }
+const uymayan=()=>G.filter(x=>Math.abs(kKayit(x)/kat()-1)>.0005).length;
 let donem='h';
 const topla=f=>G.reduce((a,x)=>f(x)?a+x.mesafe:a,0);
 function gruplar(d){ // dönem başlangıcına göre toplamlar
@@ -519,7 +539,7 @@ function enIyi(L,a){ // a=1: L metre için en kısa süre, a=0: L saniyede en uz
 const gun=t=>new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'});
 const satir=(a,b,c)=>`<div class="sr"><span>${a}</span><b>${b}</b><span>${c}</span></div>`;
 function gecmis(){
-  $('cevir').hidden=G.every(x=>x.pm5);
+  $('cevir').hidden=!uymayan();
   $('hatirlat').hidden=!(G.length>=3&&Date.now()-oku('kurek.yedekT',0)>30*864e5);
   const s=new Date(),hb=+pzt(s),buH=topla(x=>x.bas>=hb),ab=+new Date(s.getFullYear(),s.getMonth(),1),yb=+new Date(s.getFullYear(),0,1);
   $('top').innerHTML=[[buH,'km, bu hafta'],[topla(x=>x.bas>=ab),'km, bu ay'],[topla(x=>x.bas>=yb),'km, bu yıl'],[topla(()=>1),'km, toplam']].map(x=>`<div><b>${km(x[0])}</b><span>${x[1]}</span></div>`).join('');
@@ -559,12 +579,35 @@ $('hfSec').onchange=()=>{yaz('kurek.haftalik',+$('hfSec').value);gecmis()};
 for(const b of $('donem').children)b.onclick=()=>{donem=b.dataset.d;gecmis()};
 addEventListener('resize',()=>{if(!$('p3').hidden)yolculuk()});
 $('t1').onclick=()=>sekme(1);$('t2').onclick=()=>sekme(2);
-function ayarYaz(){$('aY').textContent='Mesafe katsayısı '+kat().toLocaleString('tr-TR',{maximumFractionDigits:3})+'. Domyos temposu 2:30 ise ekranda '+tempoY(150/kat())+' görünür.'}
-$('aD').value=A.d;$('aP').value=A.p;$('aS').value=A.s;ayarYaz();
-for(const i of['aD','aP','aS'])$(i).onchange=()=>{
-  const d=+$('aD').value,p=+$('aP').value,c=+$('aS').value;
-  if(!(d>0&&p/d>=.5&&p/d<=2&&c>=.5&&c<=2)){$('aY').textContent='Değerler geçersiz, önceki ayar korunuyor. Oranlar 0,5 ile 2 arasında olmalı.';return}
-  A={d,p,s:c};yaz('kurek.pm5',A);ayarYaz()};
+/* ---- ayarlar penceresi ---- */
+const uc=n=>n.toLocaleString('tr-TR',{minimumFractionDigits:3,maximumFractionDigits:3});
+function ayarYaz(k,sk){
+  k=Math.round(Math.min(2.5,Math.max(.5,k))*1000)/1000;sk=Math.round(Math.min(2,Math.max(.5,sk))*100)/100;
+  const e=A.k;A={k,s:sk};yaz('kurek.ayar14',A);
+  if(S&&e!==k){olcekle(S,k);if(m.tempo)m.tempo*=e/k}
+  ayarCiz();
+}
+function ayarCiz(){
+  $('kD').textContent=uc(A.k);$('sD').textContent=A.s.toLocaleString('tr-TR',{minimumFractionDigits:2});
+  const u=uymayan();$('aG').hidden=!u;$('aGy').textContent=u?u+' kayıt başka bir katsayıyla duruyor. Uygularsanız yolculuk ilerlemeniz de aynı oranda değişir.':'';kiyasCiz();
+}
+function kiyasCiz(){
+  const st=(a,b,c)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`,M=S?S.mesafe:0,c=S?S.cekis:0,vir=x=>x.toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1});
+  $('kiyas').innerHTML='<tr><th></th><th>Makineden gelen</th><th>PM5 karşılığı</th></tr>'+st('Mesafe',sayi(M/A.k)+' m',sayi(M)+' m')+st('Çekiş başına',c?vir(M/A.k/c)+' m':'–',c?vir(M/c)+' m':'–')+st('Tempo',tempoY(ham.tempo),ham.tempo?tempoY(ham.tempo/A.k):'–')+st('Çekiş/dk',Math.round(ham.spm||0),Math.round(m.spm||0))+(ham.hamKm!=null?st('Konsol sayacı',vir(ham.hamKm)+' km',''):'');
+}
+const ayarAc=a=>{$('ayarP').hidden=!a;if(a){$('aY').textContent='';ayarCiz();$('ayarX').focus()}else $('ayarD').focus()};
+$('ayarD').onclick=()=>ayarAc(true);$('ayarX').onclick=()=>ayarAc(false);
+$('ayarP').onclick=e=>{if(e.target===$('ayarP'))ayarAc(false)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ayarP').hidden)ayarAc(false)});
+$('kE').onclick=()=>ayarYaz(A.k-.005,A.s);$('kA').onclick=()=>ayarYaz(A.k+.005,A.s);
+$('sE').onclick=()=>ayarYaz(A.k,A.s-.01);$('sA').onclick=()=>ayarYaz(A.k,A.s+.01);
+$('aV').onclick=()=>ayarYaz(VARS.k,VARS.s);
+$('eU').onclick=()=>{
+  const a=+$('eA').value,p=+$('eP').value,k=p/a*($('eK').value==='app'?A.k:1);
+  if(!(a>0&&p>0&&k>=.5&&k<=2.5)){$('aY').textContent='Bu değerlerle geçerli bir katsayı çıkmıyor, ayar değişmedi. Mesafeleri kontrol edin.';return}
+  const e=A.k;ayarYaz(k,A.s);$('eA').value=$('eP').value='';$('aY').textContent='Katsayı '+uc(e)+' yerine '+uc(A.k)+' oldu.';
+};
+$('aG').onclick=()=>{if(!$('aG').dataset.e){$('aG').dataset.e=1;$('aG').textContent='Onaylamak için tekrar basın';return}delete $('aG').dataset.e;$('aG').textContent='Kayıtlı antrenmanlara uygula';for(const x of G){olcekle(x,A.k);x.kcal=Math.round(x.kcal)}yaz('kurek.gecmis',G);ayarCiz();$('aGy').textContent='Kayıtlar güncellendi.';if(!$('p2').hidden)gecmis();if(!$('p3').hidden)yolculuk()};
 $('cevir').onclick=cevir;
 /* ---- film alanı ----
    Film 16:9 bir köşeye oturur. Yatayda yan şeridin, dikeyde enine şeridin kalan yerine küçük değerler dizilir. */
