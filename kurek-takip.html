@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kürek takip</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#071826);--ink:light-dark(#08243a,#eaf4fb);--soft:light-dark(#4a6377,#9db7c9);--line:light-dark(#d3dfe8,#1d3a50);--water:light-dark(#0a5fa8,#0b4a80);--buoy:#ff7a1a;--link:light-dark(#0a5fa8,#7cc0f5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit}
+button{min-height:48px;border:2px solid currentColor;background:none;color:inherit;border-radius:10px;padding:8px 18px;font-weight:650;cursor:pointer}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--buoy);outline-offset:2px}
+.main{background:var(--buoy);border-color:var(--buoy);color:#1d0d00}
+[hidden]{display:none!important}
+.in{max-width:760px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--water);color:#fff;padding-top:12px}
+nav{display:flex;gap:6px;align-items:center}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:6px 10px}
+nav button[aria-selected=true]{border-color:var(--buoy)}
+#durum{margin-left:auto;font-size:14px;text-align:right}
+</style>
+<header><div class="in"><nav role="tablist">
+<button id="t1" role="tab" aria-selected="true">Antrenman</button><button id="t2" role="tab" aria-selected="false">Geçmiş</button>
+<span id="durum" role="status">Bağlı değil</span></nav></div></header>
+
+<style>
+#su{background:var(--water);color:#fff;padding:14px 0 0}
+#tempo{font-size:clamp(84px,27vw,170px);line-height:.95;font-weight:800;letter-spacing:-.04em;margin:0}
+.alt{font-size:17px;margin:0 0 10px}
+#kulvar{display:block;width:100%;height:92px}
+#tekne{transition:transform .5s linear}
+.olc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 14px;margin:6px 0 14px}
+.olc div{padding:12px 0;border-bottom:1px solid var(--line)}
+.olc b{display:block;font-size:clamp(25px,8vw,38px);line-height:1.1}
+.olc span{font-size:14px;color:var(--soft)}
+.sat{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.sat>button{flex:1 1 150px}
+label{display:block;font-size:14px;color:var(--soft)}
+select{width:100%;min-height:48px;padding:0 10px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.uyari{border:2px solid var(--buoy);border-radius:10px;padding:12px 14px;margin:14px 0}
+details{border-top:1px solid var(--line);padding:6px 0}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+pre{font-size:13px;overflow:auto;max-height:240px;background:light-dark(#eef4f8,#0d2436);padding:10px;border-radius:8px}
+ol{padding-left:22px}
+</style>
+<main id="p1">
+<section id="su"><div class="in">
+<p id="tempo">–:––</p><p class="alt">500 metre temposu<span id="ort"></span></p></div>
+<svg id="kulvar" viewBox="0 0 700 92" preserveAspectRatio="none" aria-hidden="true">
+<g id="samandira"></g>
+<g id="tekne"><path d="M0 46Q45 34 90 46Q45 58 0 46Z" fill="#fff"/><path d="M38 46L26 14M52 46L40 14M38 46L26 78M52 46L40 78" stroke="#fff" stroke-width="3"/><circle cx="47" cy="46" r="6" fill="#ff7a1a"/></g></svg>
+</section>
+<div class="in">
+<p id="hedefYazi" role="status" style="margin:10px 0 0;font-weight:600"></p>
+<div class="olc" id="olc"></div>
+<div id="yok" class="uyari" hidden><b>Bu tarayıcı Bluetooth'a izin vermiyor.</b><br>Android veya bilgisayarda Chrome ya da Edge, iPhone'da Bluefy kullanın. Sayfa https adresinden açılmış olmalı. Demo her yerde çalışır.</div>
+<div id="hata" class="uyari" role="alert" hidden></div>
+<div class="sat"><button id="bagla" class="main">Makineye bağlan</button><button id="bitir" class="main" hidden>Bitir ve kaydet</button><button id="demo">Demo</button></div>
+<label for="hedef">Hedef</label><select id="hedef">
+<option value="">Serbest</option><option value="d500">500 m</option><option value="d1000">1.000 m</option><option value="d2000">2.000 m</option><option value="d5000">5.000 m</option><option value="d10000">10.000 m</option><option value="t600">10 dakika</option><option value="t1200">20 dakika</option><option value="t1800">30 dakika</option><option value="t2700">45 dakika</option></select>
+<p style="color:var(--soft);font-size:14px">Süre ilk çekişle başlar, siz durunca kendiliğinden bekler. Güç, tempodan hesaplanan bir tahmindir.</p>
+<details><summary>Bağlanma adımları</summary><ol><li>Kolu çekip konsolu uyandırın, Bluetooth simgesi görünsün.</li><li>Kinomap gibi başka bir uygulama makineye bağlıysa kapatın.</li><li>"Makineye bağlan"a basıp listeden Domyos cihazını seçin.</li></ol><button id="tum">Listede yoksa tüm cihazları göster</button></details>
+<details><summary>Teknik kayıt</summary><p>Değerler yanlış görünürse bu kaydı kopyalayıp gönderin.</p><button id="kopya">Kaydı kopyala</button><pre id="log">Henüz veri yok.</pre></details>
+</div></main>
+
+<style>
+.top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:18px 0}.top b{display:block;font-size:clamp(22px,7vw,34px);line-height:1.1}.top span{font-size:14px;color:var(--soft)}
+#hafta{display:flex;gap:6px;height:130px;align-items:end}#hafta div{flex:1;text-align:center;font-size:13px;color:var(--soft)}#hafta i{display:block;background:var(--water);border-radius:4px 4px 0 0;margin-bottom:4px}
+.gr{width:100%;height:150px;display:block}.sm{display:flex;justify-content:space-between;gap:10px;width:100%}
+</style>
+<main id="p2" class="in" hidden><div class="top" id="top"></div>
+<h2 style="font-size:18px;margin:4px 0">Son 8 hafta, km</h2><div id="hafta"></div>
+<h2 style="font-size:18px;margin:22px 0 4px">Antrenmanlar</h2><div id="liste"></div>
+<div class="sat"><button id="yedek">Yedek indir</button><button id="csv">CSV indir</button><button id="geri">Yedekten yükle</button></div><p id="mesaj" role="status"></p>
+<input id="dosya" type="file" accept=".json,application/json" hidden></main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const ISSC='49535343-fe7d-4ae5-8fa9-9fafd205e455',NOTIFY='49535343-1e4d-4bd9-ba61-23c647249616',WRITE='49535343-8841-43f4-a8d4-ecbe34729bb3',FTMS=0x1826,ROWER=0x2ad1;
+const bekle=ms=>new Promise(r=>setTimeout(r,ms));
+const sure=s=>{s=Math.floor(s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+x:m+':'+x};
+const tempoY=p=>p&&p<1200?sure(Math.round(p)):'–:––';
+const sayi=n=>Math.round(n).toLocaleString('tr-TR'),km=n=>(n/1000).toLocaleString('tr-TR',{maximumFractionDigits:1});
+const watt=p=>p?2.8/Math.pow(p/500,3):0;
+const oku=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const yaz=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+
+/* ---- teknik kayıt ---- */
+const kayit=[];
+function log(s){kayit.push(new Date().toLocaleTimeString('tr-TR')+' '+s);if(kayit.length>400)kayit.splice(20,1)}
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join(' ');
+
+/* ---- paket çözücüler ---- */
+let parca=[];
+function domyos(b){ // 26 baytlık paket; bazı telefonlarda 20+6 olarak bölünür
+  if(b.length===26&&b[0]===0xf0)parca=[...b];
+  else if(parca.length&&parca.length<26&&parca.length+b.length<=26)parca.push(...b);
+  else if(b[0]===0xf0)parca=[...b];
+  else return null;
+  if(parca.length!==26)return null;
+  const p=parca;parca=[];
+  if(p.every((x,i)=>!i||x===0xff))return null;
+  const u=i=>p[i]<<8|p[i+1],t=u(6);
+  return{cekis:u(2),tempo:t>0&&t<65000?t:0,spm:p[9],kcal:u(10),hamKm:u(12)/10,direnc:p[14]>=1&&p[14]<=15?p[14]:0,nabiz:p[18]===255?0:p[18]};
+}
+function ftms(v){
+  const f=v.getUint16(0,true),o={};let i=2;
+  const u8=()=>v.getUint8(i++),u16=()=>{i+=2;return v.getUint16(i-2,true)};
+  try{
+    if(!(f&1)){o.spm=u8()/2;o.cekis=u16()}
+    if(f&2)u8();
+    if(f&4){o.mesafe=u16();o.mesafe+=u8()<<16}
+    if(f&8){const t=u16();o.tempo=t<65000?t:0}
+    if(f&16)u16();
+    if(f&32)o.guc=v.getInt16((i+=2)-2,true);
+    if(f&64)u16();
+    if(f&128)o.direnc=u16();
+    if(f&256){const k=u16();if(k!==65535)o.kcal=k;u16();u8()}
+    if(f&512)o.nabiz=u8();
+  }catch(e){log('FTMS paketi kısa: '+e.message)}
+  return o;
+}
+
+/* ---- oturum ---- */
+let m={},S=null,onceki={},sonCekis=0,sonTik=performance.now(),demo=0,taslakT=0;
+const fark=(k,y)=>{const e=onceki[k];onceki[k]=y;return e==null?0:y>=e?y-e:y};
+function veri(o){
+  Object.assign(m,o);
+  const d={};for(const k of['cekis','kcal','mesafe'])if(o[k]!=null)d[k]=fark(k,o[k]);
+  if(d.cekis>0){sonCekis=performance.now();
+    if(!S){S={bas:Date.now(),sure:0,mesafe:0,cekis:0,kcal:0,nT:0,nabizMax:0,ornek:[],tur:[],demo:!!demo};uyanik()}}
+  if(S){S.cekis+=d.cekis||0;S.kcal+=d.kcal||0;if(o.mesafe!=null){S.mesafe+=d.mesafe;S.kesin=true}
+    if(m.nabiz>S.nabizMax)S.nabizMax=m.nabiz}
+}
+const aktif=()=>S&&performance.now()-sonCekis<6000;
+function tik(){
+  const n=performance.now(),dt=Math.min(3,(n-sonTik)/1000);sonTik=n;
+  if(aktif()){
+    S.sure+=dt;if(!S.kesin&&m.tempo)S.mesafe+=dt*500/m.tempo;
+    if(S.sure-S.nT>=5){S.nT=S.sure;S.ornek.push([Math.round(S.sure),Math.round(m.tempo||0),Math.round(m.spm||0),m.nabiz||0])}
+    while(S.mesafe>=500*(S.tur.length+1))S.tur.push(Math.round(S.sure*10)/10);
+    if(!S.demo&&n-taslakT>5000){taslakT=n;yaz('kurek.taslak',S)}
+  }
+  ciz();
+}
+/* ---- ekran ---- */
+$('samandira').innerHTML=[8,84].map(y=>Array.from({length:29},(_,i)=>`<circle cx="${i*25}" cy="${y}" r="4" fill="${i%5?'#fff':'#ff7a1a'}" opacity="${i%5?.55:1}"/>`).join('')).join('');
+function ciz(){
+  const a=aktif(),s=S||{sure:0,mesafe:0,cekis:0,kcal:0};
+  $('tempo').textContent=a?tempoY(m.tempo):S?'Mola':'–:––';
+  $('ort').textContent=s.mesafe>50?', ortalama '+tempoY(s.sure*500/s.mesafe):'';
+  $('olc').innerHTML=[[sure(s.sure),'süre'],[sayi(s.mesafe),'metre'],[a?Math.round(m.spm||0):0,'çekiş/dk'],[sayi(s.cekis),'çekiş'],[sayi(s.kcal),'kcal'],[a?Math.round(m.guc||watt(m.tempo)):0,'watt'],[m.nabiz||'–','nabız'],[m.direnc||'–','direnç'],[(S?.tur.length)?tempoY(S.tur.at(-1)-(S.tur.at(-2)||0)):'–','son 500 m']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  const h=$('hedef').value,q=+h.slice(1),mes=h[0]==='d',v=mes?s.mesafe:s.sure,o=h?Math.min(1,v/q):(s.mesafe%500)/500;
+  $('tekne').setAttribute('style','transform:translateX('+o*605+'px)');
+  $('hedefYazi').textContent=!h?'':o>=1?'Hedef tamamlandı.':'Hedefe '+(mes?sayi(q-v)+' m':sure(q-v))+' kaldı';
+  if(S&&h&&o>=1&&S.kutla!==h){S.kutla=h;try{navigator.vibrate?.([200,100,200])}catch{}}
+  $('bitir').hidden=!S;$('bagla').hidden=!!server||!!demo;$('demo').hidden=!!server||(!!S&&!demo);$('demo').textContent=demo?'Demoyu kapat':'Demo';
+  if($('log').closest('details').open)$('log').textContent=kayit.slice(-60).join('\n')||'Henüz veri yok.';
+}
+const durum=t=>$('durum').textContent=t;
+const hata=t=>{$('hata').hidden=!t;$('hata').textContent=t||''};
+let kilit;async function uyanik(){try{kilit=await navigator.wakeLock?.request('screen')}catch{}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S)uyanik()});
+
+/* ---- bluetooth ---- */
+let cihaz=null,server=null,nesil=0,karakter=null;
+async function baglan(hepsi){
+  hata('');
+  if(!navigator.bluetooth){$('yok').hidden=false;return}
+  try{
+    const os=[ISSC,FTMS,0x180a];
+    cihaz=await navigator.bluetooth.requestDevice(hepsi?{acceptAllDevices:true,optionalServices:os}:{filters:[{namePrefix:'Domyos'},{namePrefix:'DOMYOS'}],optionalServices:os});
+    cihaz.removeEventListener('gattserverdisconnected',koptu);cihaz.addEventListener('gattserverdisconnected',koptu);
+    log('Cihaz: '+cihaz.name);await ac();
+  }catch(e){log(e.name+': '+e.message);server=null;durum('Bağlı değil');
+    hata(e.name==='NotFoundError'?'Cihaz seçilmedi. Listede çıkmadıysa kolu çekip konsolu uyandırın ve yeniden deneyin.':'Bağlanamadı: '+e.message)}
+}
+async function ac(){
+  durum('Bağlanıyor…');const g=++nesil,s=await cihaz.gatt.connect();parca=[];if(!S)onceki={};
+  let sv=null;try{sv=await s.getPrimaryService(ISSC)}catch{}
+  if(sv){log('Protokol: Domyos');
+    const n=await sv.getCharacteristic(NOTIFY),w=await sv.getCharacteristic(WRITE);
+    dinle(n,v=>domyos(new Uint8Array(v.buffer,v.byteOffset,v.byteLength)));await n.startNotifications();
+    const yolla=b=>w.properties.write||!w.writeValueWithoutResponse?w.writeValue(new Uint8Array(b)):w.writeValueWithoutResponse(new Uint8Array(b));
+    for(const b of[[0xf0,0xa3,0x93],[0xf0,0xa4,0x94],[0xf0,0xa5,0x95],[0xf0,0xab,0x9b]]){await yolla(b);await bekle(100)}
+    (async()=>{let h=0;while(g===nesil&&s.connected){try{await yolla([0xf0,0xac,0x9c]);h=0}catch(e){if(++h===5)log('Yazma hatası: '+e.message)}await bekle(300)}})();
+  }else{
+    try{sv=await s.getPrimaryService(FTMS)}catch{throw Error('Cihazda beklenen veri servisi bulunamadı.')}
+    log('Protokol: FTMS');const n=await sv.getCharacteristic(ROWER);dinle(n,ftms);await n.startNotifications();
+  }
+  server=s;durum('Bağlı');
+}
+function dinle(k,coz){
+  if(karakter)karakter.removeEventListener('characteristicvaluechanged',karakter.kurekFn);
+  karakter=k;let son='';
+  k.kurekFn=e=>{const v=e.target.value,h=hex(new Uint8Array(v.buffer,v.byteOffset,v.byteLength));if(h!==son){son=h;log(h)}const o=coz(v);if(o)veri(o)};
+  k.addEventListener('characteristicvaluechanged',k.kurekFn);
+}
+async function koptu(){
+  log('Bağlantı koptu');nesil++;server=null;const c=cihaz;
+  for(let i=1;i<=5;i++){durum('Yeniden bağlanıyor '+i+'/5');await bekle(1500);if(c!==cihaz||server)return;try{await ac();return}catch(e){log(e.message)}}
+  durum('Bağlı değil');hata('Bağlantı koptu. Antrenman duruyor, yeniden bağlanınca kaldığı yerden sürer.');
+}
+$('bagla').onclick=()=>baglan(false);$('tum').onclick=()=>baglan(true);
+
+/* ---- demo: gerçek paket biçimini üretir ---- */
+$('demo').onclick=()=>{
+  if(demo){clearInterval(demo);demo=0;S=null;m={};onceki={};durum('Bağlı değil');return}
+  onceki={};hata('');durum('Demo, kaydedilmez');let t=0;
+  demo=setInterval(()=>{t+=.5;const te=Math.round(138+8*Math.sin(t/9)),c=Math.floor(t*.42),p=new Uint8Array(26);
+    p[0]=0xf0;p[1]=0xbc;p[2]=c>>8;p[3]=c;p[6]=te>>8;p[7]=te;p[9]=25+Math.round(2*Math.sin(t/7));p[11]=t*.17;p[13]=t*3.6/1000*10;p[14]=6;p[18]=Math.min(152,105+t/2);p[25]=p.reduce((a,b)=>a+b,0);
+    log(hex(p));veri(domyos(p))},500);
+};
+
+/* ---- geçmiş ---- */
+let G=oku('kurek.gecmis',[]);if(!Array.isArray(G))G=[];
+const temiz=x=>{const n=k=>Math.max(0,Number(x[k])||0),dz=a=>Array.isArray(a)?a:[];return{bas:n('bas'),sure:n('sure'),mesafe:n('mesafe'),cekis:n('cekis'),kcal:n('kcal'),nabizMax:n('nabizMax'),ornek:dz(x.ornek).map(r=>dz(r).slice(0,4).map(Number)),tur:dz(x.tur).map(Number)}};
+function ekle(x){G.push(temiz(x));G.sort((a,b)=>b.bas-a.bas);return yaz('kurek.gecmis',G)}
+$('bitir').onclick=()=>{
+  if(demo){$('demo').onclick();return}
+  const s=S;S=null;kilit?.release?.().catch(()=>{});try{localStorage.removeItem('kurek.taslak')}catch{}
+  if(s.sure<10){hata('10 saniyeden kısa antrenman kaydedilmedi.');return}
+  const ok=ekle(s);sekme(2);$('mesaj').textContent=ok?'Antrenman kaydedildi.':'Tarayıcı kaydı reddetti. Sayfayı kapatmadan yedek indirin.';
+};
+const taslak=oku('kurek.taslak',null);
+if(taslak){if(taslak.sure>=10)ekle(taslak);try{localStorage.removeItem('kurek.taslak')}catch{}}
+const pzt=d=>{d=new Date(d);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return d};
+function gecmis(){
+  const bu=pzt(Date.now()),hf=Array.from({length:8},(_,i)=>{const d=new Date(bu);d.setDate(d.getDate()-7*(7-i));return{d,t:0}});
+  for(const x of G){const h=hf.find(h=>+h.d===+pzt(x.bas));if(h)h.t+=x.mesafe}
+  const mx=Math.max(1,...hf.map(h=>h.t));
+  $('top').innerHTML=[[km(hf[7].t),'km, bu hafta'],[km(G.reduce((a,x)=>a+x.mesafe,0)),'km, toplam'],[G.length,'antrenman']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('hafta').innerHTML=hf.map(h=>`<div>${h.t?km(h.t):''}<i style="height:${h.t/mx*80}px"></i>${h.d.getDate()}.${h.d.getMonth()+1}</div>`).join('');
+  $('liste').innerHTML=G.map((x,i)=>`<details data-i="${i}"><summary><span class="sm"><span>${new Date(x.bas).toLocaleDateString('tr-TR',{day:'numeric',month:'short',year:'numeric'})}</span><span>${sayi(x.mesafe)} m</span><span>${sure(x.sure)}</span></span></summary><div class="ic"></div></details>`).join('')||'<p>Henüz kayıt yok. İlk antrenmanınız burada görünecek.</p>';
+  for(const d of $('liste').querySelectorAll('details'))d.ontoggle=()=>d.open&&ayrinti(d,G[d.dataset.i]);
+}
+function ayrinti(d,x){
+  const k=d.querySelector('.ic'),ot=x.mesafe?x.sure*500/x.mesafe:0;
+  const nb=x.ornek.map(r=>r[3]).filter(Boolean),hn=nb.length?Math.round(nb.reduce((a,b)=>a+b)/nb.length):0;
+  k.innerHTML=`<div class="olc">${[[tempoY(ot),'ortalama tempo'],[x.sure?Math.round(x.cekis/x.sure*60):0,'çekiş/dk'],[sayi(x.kcal),'kcal'],[Math.round(watt(ot)),'watt, tahmini'],[hn||'–','ort. nabız'],[x.nabizMax||'–','en yüksek nabız']].map(y=>`<div><b>${y[0]}</b><span>${y[1]}</span></div>`).join('')}</div><svg class="gr" role="img" aria-label="Tempo grafiği"></svg>${x.tur.length?'<p>500 m turları: '+x.tur.map((t,i)=>sure(Math.round(t-(x.tur[i-1]||0)))).join(', ')+'</p>':''}<button class="sil">Sil</button>`;
+  const s=k.querySelector('svg'),v=x.ornek.filter(r=>r[1]>0&&r[1]<600),W=s.clientWidth,H=150;
+  if(v.length<3)s.remove();else{
+    const a=Math.min(...v.map(r=>r[1]))-2,b=Math.max(...v.map(r=>r[1]))+2,X=t=>48+(W-54)*t/v.at(-1)[0],Y=p=>12+(H-40)*(p-a)/(b-a);
+    s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    s.innerHTML=[a+2,b-2].map(p=>`<text x="0" y="${Y(p)+5}" font-size="13" fill="currentColor">${sure(p)}</text><line x1="48" x2="${W}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--line)"/>`).join('')+`<polyline points="${v.map(r=>X(r[0]).toFixed(1)+','+Y(r[1]).toFixed(1)).join(' ')}" fill="none" stroke="var(--buoy)" stroke-width="2.5"/><text x="48" y="${H-4}" font-size="13" fill="currentColor">Tempo, yukarı daha hızlı</text>`}
+  const z=k.querySelector('.sil');z.onclick=()=>{if(z.dataset.e){G.splice(G.indexOf(x),1);yaz('kurek.gecmis',G);gecmis()}else{z.dataset.e=1;z.textContent='Kalıcı olarak silmek için tekrar basın'}};
+}
+function indir(ad,tip,ic){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ic],{type:tip}));a.download=ad;document.body.append(a);a.click();a.remove();$('mesaj').textContent='Dosya hazırlandı: '+ad}
+$('yedek').onclick=()=>indir('kurek-yedek.json','application/json',JSON.stringify(G));
+$('csv').onclick=()=>indir('kurek.csv','text/csv','\ufeffTarih;Sure (sn);Mesafe (m);Cekis;Kcal;En yuksek nabiz\n'+G.map(x=>[new Date(x.bas).toLocaleString('tr-TR'),Math.round(x.sure),Math.round(x.mesafe),x.cekis,x.kcal,x.nabizMax].join(';')).join('\n'));
+$('geri').onclick=()=>$('dosya').click();
+$('dosya').onchange=async e=>{try{const y=JSON.parse(await e.target.files[0].text());if(!Array.isArray(y))throw 0;let n=0;for(const x of y.map(temiz))if(x.bas&&!G.some(g=>g.bas===x.bas)){G.push(x);n++}G.sort((a,b)=>b.bas-a.bas);yaz('kurek.gecmis',G);gecmis();$('mesaj').textContent=n+' antrenman eklendi.'}catch{$('mesaj').textContent='Bu dosya geçerli bir yedek değil.'}e.target.value=''};
+$('kopya').onclick=async()=>{try{await navigator.clipboard.writeText(kayit.join('\n'));$('kopya').textContent='Kopyalandı'}catch{$('kopya').textContent='Kopyalanamadı, metni elle seçin'}};
+function sekme(n){for(const i of[1,2]){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n)}$('mesaj').textContent='';if(n===2)gecmis()}
+$('t1').onclick=()=>sekme(1);$('t2').onclick=()=>sekme(2);
+$('hedef').value=oku('kurek.hedef','');$('hedef').onchange=()=>yaz('kurek.hedef',$('hedef').value);
+$('yok').hidden=!!navigator.bluetooth;
+setInterval(tik,250);ciz();
+}
+</script></body></html>
